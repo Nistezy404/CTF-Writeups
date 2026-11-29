@@ -6,7 +6,7 @@
 | **Categoria** | DFIR / Interactive 3D Investigation Lab |
 | **Empresa fictícia** | TBFC (The... Big... Finance Company) |
 | **Cidade do incidente** | Wareville |
-| **Autor** | Mauricio Robert — Faculdade Impacta |
+| **Autor** | Mauricio Robert — cypherBaron |
 | **Data do laboratório** | 01/12/2026 (evento), investigação em 19/11/2026 |
 
 ---
@@ -42,7 +42,7 @@ O objetivo da investigação se divide em duas frentes:
 
 Ao abrir o caderno **"Case File 02 — Data Trail"** sobre a mesa, o jogador recebe, via Assistente Digital, o alerta central da missão:
 
-![Mesa com o Case File, etiqueta de evidência e mensagem do Assistente Digital](./screenshots_snow_trail/00_Intro_CaseFile_Desk_DigitalAssistant.png)
+![Mesa com o Case File, etiqueta de evidência e mensagem do Assistente Digital](./images/Fifth_Clue.png)
 
 ```
 Digital Assistant:
@@ -64,7 +64,7 @@ Essa dica é fundamental: nem todo dispositivo "inteligente" do escritório é u
 
 A primeira pista chega ao Case File como um arquivo de vídeo corrompido da câmera de segurança do escritório. Usando a ferramenta **Video Processor**, o jogador ajusta parâmetros de restauração (Denoise, Stabilization, Sharpness, Contrast, Exposure, Artifact Removal, Frame Repair) até a barra de reparo atingir 100%:
 
-![Reparo do vídeo da câmera CAM 07 - OFFICE no Video Processor](./screenshots_snow_trail/01_Clue1_VideoProcessor_CCTV_Repair.png)
+![Reparo do vídeo da câmera CAM 07 - OFFICE no Video Processor](./images/First_Clue.png)
 
 ```
 Câmera:      CAM 07 - OFFICE
@@ -96,7 +96,7 @@ connection."
 
 No terminal do `office-server`, após uma dica do próprio sistema ("servers store data and serve it to other machines; they are not designed for reviewing footage — look for a desk machine with serious graphics power"), o jogador filtra o log de rede pelo horário identificado no vídeo (`05:43`):
 
-![Terminal do office-server buscando pelo IP do hacker no log de rede](./screenshots_snow_trail/02_Clue2_Terminal_NetworkLog_HackerIP.png)
+![Terminal do office-server buscando pelo IP do hacker no log de rede](./images/Second_Clue.png)
 
 ```bash
 sysadmin@office-server:~$ grep "05:43" /var/log/network.log
@@ -123,7 +123,7 @@ damaged case, and search the evidence files for the hacker's alias."
 
 Entre os arquivos recuperados (ícones roxos na barra de tarefas do laptop), o arquivo `evidence_alias.txt` contém o perfil do suspeito extraído do sistema comprometido:
 
-![Laptop exibindo o arquivo evidence_alias.txt com o alias do hacker](./screenshots_snow_trail/03_Clue3_Laptop_BrowserProfile_HackerAlias.png)
+![Laptop exibindo o arquivo evidence_alias.txt com o alias do hacker](./images/Third_Clue.png)
 
 ```
 *** EVIDENCE FILE: SUSPECT PROFILE ***
@@ -160,7 +160,7 @@ find where it was taken."
 
 No **Image Rebuilder**, após a validação de assinatura do arquivo, estrutura, blocos de dados e recuperação de imagem (todos "Valid"), a imagem reconstruída revela um **mapa** da região em torno da cidade onde o incidente ocorreu:
 
-![Image Rebuilder reconstruindo o mapa da cidade de Wareville](./screenshots_snow_trail/04_Clue4_ImageRebuilder_Wareville_Map.png)
+![Image Rebuilder reconstruindo o mapa da cidade de Wareville](./images/Fourth_Clue.png)
 
 ```
 File Name:   IMG_7783.jpg
@@ -190,7 +190,7 @@ Seguindo a dica inicial do Assistente Digital (diferenciar dispositivos IoT reai
 
 ### 9.1 Alto-falante inteligente (Smart Speaker)
 
-![Smart Speaker com streaming desabilitado após desconexão](./screenshots_snow_trail/05_IoT_SmartSpeaker_Disconnected.png)
+![Smart Speaker com streaming desabilitado após desconexão](./images/Disconnected.png)
 
 ```
 Status:  Streaming disabled / DISCONNECTED
@@ -205,7 +205,7 @@ O alto-falante inteligente depende de conexão constante à internet para transm
 
 ### 9.2 Impressora de rede (Printer)
 
-![Impressora desconectada com sucesso — todos os dispositivos isolados](./screenshots_snow_trail/06_IoT_Printer_AllDevicesDisconnected.png)
+![Impressora desconectada com sucesso — todos os dispositivos isolados](./images/Disconnected_2.png)
 
 ```
 Tela:    "Disconnected successfully — This device is no longer connected to the network"
@@ -215,6 +215,8 @@ Painel:  "3/3 devices disconnected"
 A impressora de rede do escritório, acessível via Wi-Fi para impressão/scan remoto, é confirmada como mais um dos dispositivos IoT comprometidos. Com a impressora desconectada, o painel superior confirma **3/3 devices disconnected** — ou seja, os três dispositivos IoT da rede do escritório (incluindo o alto-falante inteligente, a impressora e um terceiro aparelho identificado durante a varredura do escritório) foram isolados com sucesso, cortando o acesso remanescente do invasor **`GBies`** à rede da TBFC.
 
 ### 9.3 Distrator identificado — Relógio digital
+
+![Ar condicionado desconectada com sucesso — todos os dispositivos isolados](./images/Disconnected_3.png)
 
 Conforme alertado pelo próprio Assistente Digital durante a varredura:
 
@@ -266,16 +268,8 @@ Contenção               →  3/3 dispositivos IoT identificados e desconectado
 
 ---
 
-## 12. Lições de segurança (Blue Team)
-
-1. **Retenção e monitoramento de CCTV:** a câmera de segurança (CAM 07) foi essencial para cravar o horário exato do incidente; vídeos corrompidos/comprimidos de forma inadequada podem comprometer a cadeia de evidências e devem ser armazenados com integridade verificável (hashes).
-2. **Logs de rede centralizados e sempre ativos:** o log `/var/log/network.log` do servidor que gerencia a rede do escritório ("tem que ficar ligado dia e noite para capturar cada conexão") foi decisivo para identificar o IP de origem do ataque — reforçando a importância de um SIEM/coletor de logs com alta disponibilidade.
-3. **Perfis de navegador como fonte forense:** artefatos de perfil de navegador recuperados de sistemas comprometidos podem conter aliases, cookies de sessão e histórico que ajudam a atribuir um ataque a um ator específico.
-4. **Segmentação de rede para dispositivos IoT:** impressoras, alto-falantes inteligentes e demais dispositivos conectados via Wi-Fi deveriam estar isolados em uma VLAN própria, sem acesso direto à rede corporativa, evitando que um invasor os utilize como ponto de persistência após o incidente inicial.
-5. **Diferenciação entre IoT e dispositivos embarcados:** nem todo hardware com um microcontrolador representa risco de rede — a classificação correta (depende ou não de conectividade) evita desperdício de esforço de resposta a incidentes em ativos irrelevantes, como o relógio digital de mesa.
-
----
-
-## 13. Referências
+## 12. Referências
 
 - [TryHackMe — Snow Trail](https://tryhackme.com/room/snowtrail)
+
+---
